@@ -1,5 +1,5 @@
 defmodule ThoughtWeb.ErrorJSONTest do
-  use ThoughtWeb.ConnCase, async: true
+  use ThoughtWeb.ConnCase, async: false
 
   test "renders 404" do
     assert ThoughtWeb.ErrorJSON.render("404.json", %{}) == %{errors: %{detail: "Not Found"}}
