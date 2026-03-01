@@ -1,0 +1,22 @@
+<.header>
+  {@post.title || "Thought"}
+  <:subtitle>
+    Published at {Calendar.strftime(@post.published_at || @post.inserted_at, "%Y-%m-%d %H:%M")} &middot; Last edited at {Calendar.strftime(
+      @post.updated_at,
+      "%Y-%m-%d %H:%M"
+    )}
+  </:subtitle>
+  <:actions>
+    <.link href={"/posts/#{@post.id}/edit"} class="btn btn-secondary">
+      Edit
+    </.link>
+  </:actions>
+</.header>
+
+<div class="mt-8 prose prose-lg dark:prose-invert">
+  {@post.body}
+</div>
+
+<div class="flex gap-2 flex-wrap mt-8">
+  <span :for={tag <- @post.tags} class="badge badge-outline">{tag.name}</span>
+</div>
