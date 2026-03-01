@@ -1,0 +1,48 @@
+<.header>
+  {@page_title}
+  <:subtitle>Use this form to manage post records in your database.</:subtitle>
+</.header>
+
+<.form
+  for={@form}
+  id="post-form"
+  phx-change="validate"
+  phx-submit="save"
+  class="space-y-6 max-w-2xl mt-8"
+>
+  <.input field={@form[:title]} type="text" label="Title (Optional)" />
+  <.input field={@form[:body]} type="textarea" label="Body" required rows={10} />
+
+  <div class="relative">
+    <.input
+      name="tags_string"
+      value={@tags_string}
+      type="text"
+      label="Tags (Comma separated)"
+      phx-keyup="suggest_tags"
+      phx-debounce="200"
+      autocomplete="off"
+    />
+
+    <%= if length(@suggested_tags) > 0 do %>
+      <div class="absolute z-10 w-full mt-1 bg-base-100 shadow-xl rounded-md border border-base-200">
+        <ul class="menu p-2">
+          <li :for={tag <- @suggested_tags}>
+            <a phx-click="add_tag" phx-value-tag={tag}>{tag}</a>
+          </li>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="flex items-center justify-between gap-6 pb-4">
+    <button type="submit" name="post[publish]" value="false" class="btn btn-neutral">
+      Save Draft
+    </button>
+    <button type="submit" name="post[publish]" value="true" class="btn btn-primary">
+      Publish
+    </button>
+  </div>
+</.form>
+
+<.link href={"/"} class="mt-8 hover:underline">Back to posts</.link>
