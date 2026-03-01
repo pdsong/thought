@@ -1,0 +1,28 @@
+<.header>
+  Thought
+  <:actions>
+    <.link href="/posts/new" class="btn btn-primary">
+      New Post
+    </.link>
+  </:actions>
+</.header>
+
+<div id="posts" phx-update="stream" class="space-y-4 mt-8">
+  <div
+    :for={{id, post} <- @streams.posts}
+    id={id}
+    class="card bg-base-100 shadow-xl border border-base-200"
+  >
+    <div class="card-body p-6">
+      <h2 class="card-title text-xl font-bold">
+        <.link href={"/posts/#{post.id}"}>{post.summary}</.link>
+      </h2>
+      <div class="text-sm opacity-60 mb-4">
+        {Calendar.strftime(post.published_at || post.inserted_at, "%Y-%m-%d %H:%M")}
+      </div>
+      <div class="flex gap-2 flex-wrap">
+        <span :for={tag <- post.tags} class="badge badge-outline">{tag.name}</span>
+      </div>
+    </div>
+  </div>
+</div>
