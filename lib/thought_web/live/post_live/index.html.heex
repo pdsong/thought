@@ -7,6 +7,31 @@
   </:actions>
 </.header>
 
+<%= if assigns[:current_scope] do %>
+  <div class="mt-8 mb-4 card bg-base-100 shadow border border-base-200">
+    <div class="card-body p-4">
+      <.form
+        for={@short_form}
+        id="short-post-form"
+        phx-change="validate_short"
+        phx-submit="save_short"
+        class="flex gap-4 items-start"
+      >
+        <div class="flex-grow">
+          <.input
+            field={@short_form[:body]}
+            type="textarea"
+            placeholder="What's on your mind?"
+            rows={2}
+            class="textarea textarea-bordered w-full resize-none"
+          />
+        </div>
+        <button type="submit" class="btn btn-primary mt-1">Post</button>
+      </.form>
+    </div>
+  </div>
+<% end %>
+
 <div id="posts" phx-update="stream" class="space-y-4 mt-8">
   <div
     :for={{id, post} <- @streams.posts}

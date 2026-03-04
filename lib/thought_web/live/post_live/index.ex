@@ -18,8 +18,45 @@ defmodule ThoughtWeb.PostLive.Index do
   end
 
   defp apply_action(socket, :index, _params) do
+    post_changeset = Blog.change_post(%Thought.Blog.Post{})
+
     socket
     |> assign(:page_title, "Home")
     |> assign(:post, nil)
+    |> assign(:short_form, to_form(post_changeset))
+  end
+
+  @impl true
+  def handle_event("validate_short", %{"post" => post_params}, socket) do
+    changeset =
+      %Thought.Blog.Post{}
+      |> Blog.change_post(post_params)
+      |> Map.put(:action, :validate)
+
+    {:noreply, assign(socket, :short_form, to_form(changeset))}
+  end
+
+  @impl true
+  def handle_event("save_short", %{"post" => post_params}, socket) do
+    if socket.assigns[:current_scope] do
+      params = Map.put(post_params, "status", "published")
+
+      case Blog.create_post(socket.assigns.current_scope, params, []) do
+        {:ok, post} ->
+          # fetch post with preloads to match list_posts format
+          new_post = Blog.get_post!(post.id)
+
+          {:noreply,
+           socket
+           |> put_flash(:info, "Status updated successfully.")
+           |> stream_insert(:posts, new_post, at: 0)
+           |> assign(:short_form, to_form(Blog.change_post(%Thought.Blog.Post{})))}
+
+        {:error, %Ecto.Changeset{} = changeset} ->
+          {:noreply, assign(socket, :short_form, to_form(changeset))}
+      end
+    else
+      {:noreply, put_flash(socket, :error, "You must be logged in to post.")}
+    end
   end
 end
