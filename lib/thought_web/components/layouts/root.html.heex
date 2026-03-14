@@ -4,10 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content={get_csrf_token()} />
-    <.live_title default="Thought" suffix=" · Phoenix Framework">
+    <meta name="description" content="Thought – A minimalist blog and murmur platform" />
+    <.live_title default="Thought" suffix=" · Thought">
       {assigns[:page_title]}
     </.live_title>
     <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
     <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
     </script>
     <script>
@@ -25,32 +29,64 @@
           setTheme(localStorage.getItem("phx:theme") || "system");
         }
         window.addEventListener("storage", (e) => e.key === "phx:theme" && setTheme(e.newValue || "system"));
-        
         window.addEventListener("phx:set-theme", (e) => setTheme(e.target.dataset.phxTheme));
       })();
     </script>
+    <style>
+      body { font-family: 'Inter', system-ui, sans-serif; }
+    </style>
   </head>
-  <body>
-    <ul class="menu menu-horizontal w-full relative z-10 flex items-center gap-4 px-4 sm:px-6 lg:px-8 justify-end">
-      <%= if @current_scope do %>
-        <li>
-          {@current_scope.user.email}
-        </li>
-        <li>
-          <.link href={~p"/users/settings"}>Settings</.link>
-        </li>
-        <li>
-          <.link href={~p"/users/log-out"} method="delete">Log out</.link>
-        </li>
-      <% else %>
-        <li>
-          <.link href={~p"/users/register"}>Register</.link>
-        </li>
-        <li>
-          <.link href={~p"/users/log-in"}>Log in</.link>
-        </li>
-      <% end %>
-    </ul>
-    {@inner_content}
+  <body class="min-h-screen bg-base-200/30">
+    <!-- Navbar -->
+    <div class="navbar bg-base-100 shadow-sm border-b border-base-200 sticky top-0 z-50 backdrop-blur-lg bg-opacity-80">
+      <div class="container mx-auto max-w-4xl">
+        <div class="flex-1">
+          <a href="/" class="btn btn-ghost text-xl font-bold tracking-tight gap-1">
+            💭 Thought
+          </a>
+        </div>
+        <div class="flex-none gap-2">
+          <!-- Theme toggle -->
+          <div class="dropdown dropdown-end">
+            <label tabindex="0" class="btn btn-ghost btn-circle">
+              <.icon name="hero-sun" class="size-5 swap-on" />
+            </label>
+            <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow-lg bg-base-100 rounded-box w-32 border border-base-200">
+              <li><a phx-click={JS.dispatch("phx:set-theme")} data-phx-theme="light">☀️ Light</a></li>
+              <li><a phx-click={JS.dispatch("phx:set-theme")} data-phx-theme="dark">🌙 Dark</a></li>
+              <li><a phx-click={JS.dispatch("phx:set-theme")} data-phx-theme="system">💻 System</a></li>
+            </ul>
+          </div>
+
+          <%= if @current_scope do %>
+            <div class="dropdown dropdown-end">
+              <label tabindex="0" class="btn btn-ghost btn-circle avatar placeholder">
+                <div class="bg-primary text-primary-content rounded-full w-8">
+                  <span class="text-xs">{String.first(@current_scope.user.email) |> String.upcase()}</span>
+                </div>
+              </label>
+              <ul tabindex="0" class="dropdown-content z-[1] menu p-2 shadow-lg bg-base-100 rounded-box w-52 border border-base-200">
+                <li class="menu-title"><span>{@current_scope.user.email}</span></li>
+                <li><.link href={~p"/users/settings"}>⚙️ Settings</.link></li>
+                <li><.link href={~p"/users/log-out"} method="delete">🚪 Log out</.link></li>
+              </ul>
+            </div>
+          <% else %>
+            <.link href={~p"/users/log-in"} class="btn btn-ghost btn-sm">Log in</.link>
+            <.link href={~p"/users/register"} class="btn btn-primary btn-sm">Register</.link>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <main class="container mx-auto max-w-4xl px-4 py-8">
+      {@inner_content}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer footer-center p-4 text-base-content/50 border-t border-base-200 mt-auto">
+      <p class="text-sm">Built with 💜 Phoenix LiveView · Thought © 2026</p>
+    </footer>
   </body>
 </html>
