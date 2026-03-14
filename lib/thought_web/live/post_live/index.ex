@@ -2,12 +2,20 @@ defmodule ThoughtWeb.PostLive.Index do
   use ThoughtWeb, :live_view
 
   alias Thought.Blog
+  alias Thought.Murmurs
 
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket) do
-      # Subscribe to events in future tasks
+      Murmurs.subscribe()
     end
+
+    murmur_changeset = Murmurs.change_murmur(%Thought.Murmurs.Murmur{})
+
+    socket =
+      socket
+      |> assign(:murmur_form, to_form(murmur_changeset))
+      |> stream(:murmurs, Murmurs.list_murmurs())
 
     {:ok, socket}
   end
@@ -76,5 +84,37 @@ defmodule ThoughtWeb.PostLive.Index do
     else
       {:noreply, put_flash(socket, :error, "You must be logged in to post.")}
     end
+  end
+
+  @impl true
+  def handle_event("validate_murmur", %{"murmur" => murmur_params}, socket) do
+    changeset =
+      %Thought.Murmurs.Murmur{}
+      |> Murmurs.change_murmur(murmur_params)
+      |> Map.put(:action, :validate)
+
+    {:noreply, assign(socket, :murmur_form, to_form(changeset))}
+  end
+
+  @impl true
+  def handle_event("save_murmur", %{"murmur" => murmur_params}, socket) do
+    if socket.assigns[:current_scope] do
+      case Murmurs.create_murmur(socket.assigns.current_scope, murmur_params) do
+        {:ok, _murmur} ->
+          {:noreply,
+           socket
+           |> assign(:murmur_form, to_form(Murmurs.change_murmur(%Thought.Murmurs.Murmur{})))}
+
+        {:error, %Ecto.Changeset{} = changeset} ->
+          {:noreply, assign(socket, :murmur_form, to_form(changeset))}
+      end
+    else
+      {:noreply, put_flash(socket, :error, "You must be logged in.")}
+    end
+  end
+
+  @impl true
+  def handle_info({:murmur_created, murmur}, socket) do
+    {:noreply, stream_insert(socket, :murmurs, murmur, at: 0)}
   end
 end

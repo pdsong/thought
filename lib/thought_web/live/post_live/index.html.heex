@@ -77,3 +77,45 @@
     </div>
   </div>
 </div>
+
+<div class="divider mt-12">Murmurs</div>
+
+<%= if assigns[:current_scope] do %>
+  <div class="mt-4 card bg-base-100 shadow border border-base-200">
+    <div class="card-body p-4">
+      <.form
+        for={@murmur_form}
+        id="murmur-form"
+        phx-change="validate_murmur"
+        phx-submit="save_murmur"
+        class="flex gap-4 items-start"
+      >
+        <div class="flex-grow">
+          <.input
+            field={@murmur_form[:content]}
+            type="textarea"
+            placeholder="Murmur something... (280 chars max)"
+            rows={2}
+            class="textarea textarea-bordered w-full resize-none"
+          />
+        </div>
+        <button type="submit" class="btn btn-secondary mt-1">Murmur</button>
+      </.form>
+    </div>
+  </div>
+<% end %>
+
+<div id="murmurs" phx-update="stream" class="space-y-3 mt-6">
+  <div
+    :for={{id, murmur} <- @streams.murmurs}
+    id={id}
+    class="card bg-base-200/50 shadow-sm border border-base-200"
+  >
+    <div class="card-body p-4">
+      <p class="text-sm">{murmur.content}</p>
+      <div class="text-xs opacity-50 mt-1">
+        {murmur.user.email} · {Calendar.strftime(murmur.inserted_at, "%Y-%m-%d %H:%M")}
+      </div>
+    </div>
+  </div>
+</div>
