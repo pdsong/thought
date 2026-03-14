@@ -22,6 +22,7 @@ defmodule ThoughtWeb.PostLive.Index do
 
     socket
     |> assign(:tag_filter, params["tag"])
+    |> assign(:search_query, "")
     |> assign(:page_title, "Home")
     |> assign(:post, nil)
     |> assign(:short_form, to_form(post_changeset))
@@ -36,6 +37,21 @@ defmodule ThoughtWeb.PostLive.Index do
       |> Map.put(:action, :validate)
 
     {:noreply, assign(socket, :short_form, to_form(changeset))}
+  end
+
+  @impl true
+  def handle_event("search", %{"q" => query}, socket) do
+    posts =
+      if String.trim(query) == "" do
+        Blog.list_posts(tag: socket.assigns.tag_filter)
+      else
+        Blog.search_posts(query)
+      end
+
+    {:noreply,
+     socket
+     |> assign(:search_query, query)
+     |> stream(:posts, posts, reset: true)}
   end
 
   @impl true

@@ -32,6 +32,19 @@
   </div>
 <% end %>
 
+<div class="mt-6">
+  <form phx-change="search" phx-submit="search" class="flex gap-2">
+    <input
+      type="text"
+      name="q"
+      value={@search_query}
+      placeholder="Search posts..."
+      class="input input-bordered flex-grow"
+      phx-debounce="300"
+    />
+  </form>
+</div>
+
 <%= if @tag_filter do %>
   <div class="alert alert-info shadow-lg mt-8">
     <div>

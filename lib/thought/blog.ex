@@ -32,6 +32,44 @@ defmodule Thought.Blog do
   end
 
   @doc """
+  Searches posts using SQLite FTS5 full-text search.
+  Returns posts matching the query string.
+  """
+  def search_posts(search_query) when is_binary(search_query) and search_query != "" do
+    # Sanitize query for FTS5: append * for prefix matching
+    sanitized =
+      search_query
+      |> String.replace(~r/[^\w\s\p{Han}\p{Hiragana}\p{Katakana}]/u, "")
+      |> String.trim()
+
+    if sanitized == "" do
+      []
+    else
+      fts_query = sanitized <> "*"
+
+      sql = """
+      SELECT p.id FROM posts p
+      INNER JOIN posts_fts ON posts_fts.rowid = p.id
+      WHERE posts_fts MATCH ?1
+      ORDER BY rank
+      """
+
+      case Repo.query(sql, [fts_query]) do
+        {:ok, %{rows: rows}} ->
+          ids = Enum.map(rows, fn [id] -> id end)
+
+          from(p in Post, where: p.id in ^ids, preload: [:tags, :user])
+          |> Repo.all()
+
+        _ ->
+          []
+      end
+    end
+  end
+
+  def search_posts(_), do: []
+
+  @doc """
   Gets a single post.
   """
   def get_post!(id), do: Repo.get!(Post, id) |> Repo.preload([:tags, :user])
