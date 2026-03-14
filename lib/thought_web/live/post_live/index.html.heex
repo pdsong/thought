@@ -32,6 +32,17 @@
   </div>
 <% end %>
 
+<%= if @tag_filter do %>
+  <div class="alert alert-info shadow-lg mt-8">
+    <div>
+      <span>Filtered by tag: <strong>{@tag_filter}</strong></span>
+    </div>
+    <div class="flex-none">
+      <.link href="/" class="btn btn-sm btn-ghost">Clear Filter</.link>
+    </div>
+  </div>
+<% end %>
+
 <div id="posts" phx-update="stream" class="space-y-4 mt-8">
   <div
     :for={{id, post} <- @streams.posts}
@@ -46,7 +57,9 @@
         {Calendar.strftime(post.published_at || post.inserted_at, "%Y-%m-%d %H:%M")}
       </div>
       <div class="flex gap-2 flex-wrap">
-        <span :for={tag <- post.tags} class="badge badge-outline">{tag.name}</span>
+        <.link :for={tag <- post.tags} href={"/?tag=#{tag.name}"} class="badge badge-outline hover:badge-primary">
+          {tag.name}
+        </.link>
       </div>
     </div>
   </div>

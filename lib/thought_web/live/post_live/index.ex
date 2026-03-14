@@ -9,7 +9,7 @@ defmodule ThoughtWeb.PostLive.Index do
       # Subscribe to events in future tasks
     end
 
-    {:ok, stream(socket, :posts, Blog.list_posts())}
+    {:ok, socket}
   end
 
   @impl true
@@ -17,13 +17,15 @@ defmodule ThoughtWeb.PostLive.Index do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
   end
 
-  defp apply_action(socket, :index, _params) do
+  defp apply_action(socket, :index, params) do
     post_changeset = Blog.change_post(%Thought.Blog.Post{})
 
     socket
+    |> assign(:tag_filter, params["tag"])
     |> assign(:page_title, "Home")
     |> assign(:post, nil)
     |> assign(:short_form, to_form(post_changeset))
+    |> stream(:posts, Blog.list_posts(tag: params["tag"]), reset: true)
   end
 
   @impl true
