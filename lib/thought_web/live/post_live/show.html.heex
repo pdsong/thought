@@ -7,9 +7,15 @@
     )}
   </:subtitle>
   <:actions>
-    <.link href={"/posts/#{@post.id}/edit"} class="btn btn-secondary">
-      Edit
-    </.link>
+    <div class="flex items-center gap-4">
+      <div class="badge badge-ghost gap-1">
+        <.icon name="hero-eye" class="size-4" />
+        {@reader_count} reading
+      </div>
+      <.link href={"/posts/#{@post.id}/edit"} class="btn btn-secondary">
+        Edit
+      </.link>
+    </div>
   </:actions>
 </.header>
 

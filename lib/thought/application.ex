@@ -12,6 +12,7 @@ defmodule Thought.Application do
       Thought.Repo,
       {DNSCluster, query: Application.get_env(:thought, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Thought.PubSub},
+      Thought.Presence,
       # Start a worker by calling: Thought.Worker.start_link(arg)
       # {Thought.Worker, arg},
       # Start to serve requests, typically the last entry
